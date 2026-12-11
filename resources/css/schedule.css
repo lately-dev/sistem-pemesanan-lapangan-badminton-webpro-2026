@@ -1,0 +1,41 @@
+
+.slot {
+    display: block;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    font-size: .8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.slot-available {
+    background: var(--bs-success-bg-subtle);
+    border-color: var(--bs-success-border-subtle);
+    color: var(--bs-success-text-emphasis);
+    cursor: pointer;
+}
+
+.slot-available:hover {
+    background: var(--bs-success);
+    color: white;
+}
+
+.slot-booked {
+    background: var(--bs-secondary-bg-subtle);
+    border-color: var(--bs-secondary-border-subtle);
+    color: var(--bs-secondary-color);
+}
+
+.slot-unavailable {
+    background: var(--bs-danger-bg-subtle);
+    border-color: var(--bs-danger-border-subtle);
+    color: var(--bs-danger-text-emphasis);
+}
+
+.slot-selected {
+    background: var(--bs-warning-bg-subtle);
+    border-color: var(--bs-warning);
+    color: var(--bs-warning-text-emphasis);
+}
