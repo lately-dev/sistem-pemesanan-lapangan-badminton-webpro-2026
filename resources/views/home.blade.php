@@ -34,7 +34,7 @@
         <section class="container-fluid mb-4">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
                 <h2 class="fs-4 fw-bold mb-0">Pilihan Lapangan</h2>
-                <div class="d-flex flex-wrap gap-2">
+                {{--<div class="d-flex flex-wrap gap-2">
                     <input type="radio" class="btn-check" name="options-base" id="option5" autocomplete="off" checked>
                     <label class="btn" for="option5">Semua</label>
 
@@ -43,7 +43,7 @@
 
                     <input type="radio" class="btn-check" name="options-base" id="option8" autocomplete="off">
                     <label class="btn" for="option8">Favorit</label>                    
-                </div>
+                </div>--}}
             </div>
 
             

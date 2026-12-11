@@ -5,6 +5,7 @@ use App\Http\Controllers\RoutingController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\CustomerAuthController;
+use App\Http\Controllers\BookingController;
 
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
@@ -33,4 +34,10 @@ Route::post('/registration', [CustomerAuthController::class, 'register'])
 Route::middleware('auth:customer')->group(function () {
     Route::post('/logout', [CustomerAuthController::class, 'logout'])
         ->name('customer.logout');
+
+    Route::post('/booking', [BookingController::class, 'store'])
+        ->name('booking.store');
+
+    Route::get('/booking/{booking}/payment', [BookingController::class, 'payment'])
+        ->name('booking.payment');
 });

@@ -1,8 +1,14 @@
-
 import $ from 'jquery';
 
 $(function () {
     const data = window.scheduleData;
+
+    $('#bookingForm').on('submit', function () {
+        console.log('Form booking dikirim');
+        console.log('Court:', $court.val());
+        console.log('Start:', $start.val());
+        console.log('End:', $end.val());
+    });
 
     if (!data || !$('#scheduleBody').length) return;
 
@@ -33,12 +39,17 @@ $(function () {
         }).format(amount);
     };
 
+    $('[data-bs-toggle="tooltip"]').each(function () {
+        new bootstrap.Tooltip(this);
+    });
+
     const getSelectedCourt = () => {
         return data.courts.find(
             court => court.id == $court.val()
         );
     };
 
+    // Ambil waktu ketersediaan lapangan
     const getOperatingSlots = () => {
         if (!data.isOpen || !data.openTime || !data.closeTime) {
             return [];
@@ -55,7 +66,7 @@ $(function () {
         return slots;
     };
 
-    // Mengecek apakah rentang waktu bentrok dengan booking DB
+    // Cek ketersediaan rentang jadwal
     const isRangeAvailable = (courtId, startTime, endTime) => {
         const start = toMinutes(startTime);
         const end = toMinutes(endTime);
@@ -156,16 +167,11 @@ $(function () {
         let duration = 0;
 
         if (startTime && endTime) {
-            duration = (
-                toMinutes(endTime) - toMinutes(startTime)
-            ) / 60;
+            duration = (toMinutes(endTime) - toMinutes(startTime)) / 60;
         }
 
-        const courtTotal = court
-            ? court.price * duration
-            : 0;
-
-        const racketTotal = data.racketPrice * racketQuantity;
+        const courtTotal = court ? court.price * duration : 0;
+        const racketTotal = data.racketPrice * racketQuantity * duration;
         const total = courtTotal + racketTotal;
 
         $('#total_hours').text(`${duration} jam`);
@@ -176,6 +182,8 @@ $(function () {
         const valid = (
             court &&
             court.available &&
+            startTime &&
+            endTime &&
             duration >= 1 &&
             duration <= 4 &&
             isRangeAvailable(court.id, startTime, endTime)
@@ -184,7 +192,7 @@ $(function () {
         $button.prop('disabled', !valid);
     };
 
-    // Membuat tabel jadwal berdasarkan database
+    // Merender schedule jadwal berdasarkan database
     const renderSchedule = () => {
         const slots = getOperatingSlots();
         const $body = $('#scheduleBody');
@@ -209,21 +217,17 @@ $(function () {
 
         slots.forEach(startTime => {
             const endTime = toTime(toMinutes(startTime) + 60);
-
+            const isPastMinimum = startTime < data.minimumStart;
             const $row = $('<tr>');
 
-            $('<td>')
-                .text(`${startTime} - ${endTime}`)
-                .appendTo($row);
+            $('<td>').text(`${startTime} - ${endTime}`).appendTo($row);
 
             data.courts.forEach(court => {
                 const $cell = $('<td>');
 
-                if (!court.available) {
+                if (!court.available || isPastMinimum) {
                     $cell.html(`
-                        <span class="slot slot-unavailable">
-                            Tidak tersedia
-                        </span>
+                        <span class="slot slot-unavailable">Tidak tersedia</span>
                     `);
                 } else if (!isRangeAvailable(
                     court.id,
@@ -231,9 +235,7 @@ $(function () {
                     endTime
                 )) {
                     $cell.html(`
-                        <span class="slot slot-booked">
-                            Telah dipesan
-                        </span>
+                        <span class="slot slot-booked">Telah dipesan</span>
                     `);
                 } else {
                     const isSelected = (
@@ -265,37 +267,46 @@ $(function () {
         });
     };
 
-    // Informasi lapangan yang dipilih
+    // Update informasi lapangan yang dipilih
     const updateCourtInfo = () => {
         const court = getSelectedCourt();
 
-        $('#selectedCourtName').text(
-            court ? court.name : 'Pilih lapangan'
+        $('#selectedCourtName').text(court ? court.name : 'Pilih lapangan');
+
+        $('#selectedCourtDescription').text(court?.description || 'Tidak ada deskripsi lapangan.');
+
+        $('#btn_view_image').prop(
+            'disabled',
+            !court || !court.image
         );
 
-        $('#selectedCourtDescription').text(
-            court?.description || 'Tidak ada deskripsi lapangan.'
-        );
+        if (court?.image) {
+            $('#selectedCourtImage').attr('src', court.image).attr('alt', `Gambar ${court.name}`);
+
+            $('#imagePopupLabel').text(court.name);
+        } else {
+            $('#selectedCourtImage').attr('src', '');
+        }
     };
 
-    // Event: ganti lapangan
+    // Event ganti lapangan
     $court.on('change', function () {
         updateCourtInfo();
         updateStartOptions();
     });
 
-    // Event: ganti jam mulai
+    // Event ganti jam mulai
     $start.on('change', function () {
         updateEndOptions();
     });
 
-    // Event: ganti jam selesai
+    // Event ganti jam selesai
     $end.on('change', function () {
         updateSummary();
         renderSchedule();
     });
 
-    // Event: ganti jumlah raket
+    // Event ganti jumlah raket
     $racket.on('input change', function () {
         const quantity = Math.max(
             0,
@@ -307,7 +318,7 @@ $(function () {
         updateSummary();
     });
 
-    // Event: klik slot tersedia pada tabel
+    // Event klik slot tersedia pada tabel
     $('#scheduleBody').on(
         'click',
         '.slot-available',
@@ -325,7 +336,6 @@ $(function () {
         }
     );
 
-    // Inisialisasi
     $date.val(
         $('#scheduleDate').val()
     );

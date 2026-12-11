@@ -1,7 +1,8 @@
-# sistem-pemesanan-lapangan-badminton-webpro-2026
+# BookBadmin: Sistem Pemesanan Lapangan Badminton
 <p align="center">
   <img src="https://img.shields.io/badge/Laravel-12-FF2D20?style=plastic&logo=laravel&logoColor=white">
   <img src="https://img.shields.io/badge/PHP-8.2-777BB4?style=plastic&logo=php&logoColor=white">
+<img src="https://img.shields.io/badge/jQuery-4.1-0769AD?style=plastic&logo=jquery&logoColor=white">
   <img src="https://img.shields.io/badge/Bootstrap-5-7952B3?style=plastic&logo=bootstrap&logoColor=white">
   <img src="https://img.shields.io/badge/Vite-Bundler-646CFF?style=plastic&logo=vite&logoColor=white">
 </p>
